@@ -16,8 +16,8 @@
         <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
         <select name="category_id" class="w-full rounded-md border-gray-300 text-sm" required>
             <option value="">Select</option>
-            @foreach($categories as $category)
-                <option value="{{ $category->id }}" @selected((string) $old('category_id') === (string) $category->id)>{{ $category->name }}</option>
+            @foreach($categoryOptions as $categoryId => $categoryPath)
+                <option value="{{ $categoryId }}" @selected((string) $old('category_id') === (string) $categoryId)>{{ $categoryPath }}</option>
             @endforeach
         </select>
     </div>

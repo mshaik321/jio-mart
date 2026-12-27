@@ -3,6 +3,7 @@
 namespace Tests\Feature\Storefront;
 
 use App\Enums\ProductStatus;
+use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Inventory;
 use App\Models\Product;
@@ -64,6 +65,64 @@ class BrowsingTest extends TestCase
             ->assertOk()
             ->assertSee($variant->product->name)
             ->assertSee(number_format((float) $variant->selling_price, 2));
+    }
+
+    public function test_category_page_shows_its_active_subcategories(): void
+    {
+        $bikes = Category::factory()->create();
+        $honda = Category::factory()->for($bikes, 'parent')->create();
+        $hero = Category::factory()->for($bikes, 'parent')->create(['is_active' => false]);
+
+        $this->get(route('categories.show', $bikes->slug))
+            ->assertSee('href="'.route('categories.show', $honda->slug).'"', false)
+            ->assertDontSee('href="'.route('categories.show', $hero->slug).'"', false);
+    }
+
+    public function test_category_page_lists_products_from_every_active_level_beneath_it(): void
+    {
+        $bikes = Category::factory()->create();
+        $honda = Category::factory()->for($bikes, 'parent')->create();
+        $scooty = Category::factory()->for($honda, 'parent')->create();
+        $hiddenHero = Category::factory()->for($bikes, 'parent')->create(['is_active' => false]);
+        $splendor = Category::factory()->for($hiddenHero, 'parent')->create();
+        $this->makeStockedVariant(['category_id' => $scooty->id, 'name' => 'Activa 6G']);
+        $this->makeStockedVariant(['category_id' => $splendor->id, 'name' => 'Splendor Plus']);
+
+        $this->get(route('categories.show', $bikes->slug))
+            ->assertSee('Activa 6G')
+            ->assertDontSee('Splendor Plus');
+    }
+
+    public function test_category_page_breadcrumb_links_every_parent(): void
+    {
+        $bikes = Category::factory()->create();
+        $honda = Category::factory()->for($bikes, 'parent')->create();
+        $scooty = Category::factory()->for($honda, 'parent')->create(['name' => 'Scooty']);
+
+        $this->get(route('categories.show', $scooty->slug))
+            ->assertSeeInOrder([
+                'aria-label="Breadcrumb"',
+                'href="'.route('categories.show', $bikes->slug).'"',
+                'href="'.route('categories.show', $honda->slug).'"',
+                'Scooty',
+            ], false);
+    }
+
+    public function test_product_page_breadcrumb_links_the_full_category_path(): void
+    {
+        $bikes = Category::factory()->create();
+        $honda = Category::factory()->for($bikes, 'parent')->create();
+        $scooty = Category::factory()->for($honda, 'parent')->create();
+        $variant = $this->makeStockedVariant(['category_id' => $scooty->id, 'name' => 'Activa 6G']);
+
+        $this->get(route('products.show', $variant->product->slug))
+            ->assertSeeInOrder([
+                'aria-label="Breadcrumb"',
+                'href="'.route('categories.show', $bikes->slug).'"',
+                'href="'.route('categories.show', $honda->slug).'"',
+                'href="'.route('categories.show', $scooty->slug).'"',
+                'Activa 6G',
+            ], false);
     }
 
     public function test_category_page_404s_for_unknown_slug(): void

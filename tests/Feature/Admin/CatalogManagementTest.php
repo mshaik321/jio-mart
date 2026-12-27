@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Warehouse;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class CatalogManagementTest extends TestCase
@@ -64,6 +65,121 @@ class CatalogManagementTest extends TestCase
         ])->assertRedirect('/admin/categories');
 
         $this->assertSame('Beverages & Drinks', $category->fresh()->name);
+    }
+
+    public function test_admin_can_add_a_category_under_a_subcategory(): void
+    {
+        $admin = $this->admin();
+        $bikes = Category::factory()->create(['name' => 'Bikes']);
+        $honda = Category::factory()->for($bikes, 'parent')->create(['name' => 'Honda']);
+
+        $this->actingAs($admin)->post(route('admin.categories.store'), [
+            'name' => 'Scooty',
+            'parent_id' => $honda->id,
+            'is_active' => true,
+        ])->assertRedirect(route('admin.categories.index'));
+
+        $this->assertDatabaseHas('categories', ['name' => 'Scooty', 'parent_id' => $honda->id]);
+    }
+
+    public function test_category_form_offers_subcategories_as_parents_by_full_path(): void
+    {
+        $admin = $this->admin();
+        $bikes = Category::factory()->create(['name' => 'Bikes']);
+        Category::factory()->for($bikes, 'parent')->create(['name' => 'Honda']);
+
+        $this->actingAs($admin)->get(route('admin.categories.create'))
+            ->assertSee('Bikes › Honda</option>', false);
+    }
+
+    public function test_edit_form_leaves_the_category_and_its_subcategories_out_of_the_parent_list(): void
+    {
+        $admin = $this->admin();
+        $bikes = Category::factory()->create(['name' => 'Bikes']);
+        $honda = Category::factory()->for($bikes, 'parent')->create(['name' => 'Honda']);
+        $scooty = Category::factory()->for($honda, 'parent')->create(['name' => 'Scooty']);
+        $hero = Category::factory()->for($bikes, 'parent')->create(['name' => 'Hero']);
+
+        $this->actingAs($admin)->get(route('admin.categories.edit', $honda))
+            ->assertSee('<option value="'.$hero->id.'" >Bikes › Hero</option>', false)
+            ->assertDontSee('<option value="'.$honda->id.'"', false)
+            ->assertDontSee('<option value="'.$scooty->id.'"', false);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function ownBranchParents(): array
+    {
+        return [
+            'itself' => ['Bikes'],
+            'its own grandchild' => ['Scooty'],
+        ];
+    }
+
+    #[DataProvider('ownBranchParents')]
+    public function test_category_cannot_be_placed_inside_its_own_branch(string $parentName): void
+    {
+        $admin = $this->admin();
+        $bikes = Category::factory()->create(['name' => 'Bikes']);
+        $honda = Category::factory()->for($bikes, 'parent')->create(['name' => 'Honda']);
+        Category::factory()->for($honda, 'parent')->create(['name' => 'Scooty']);
+
+        $this->actingAs($admin)->put(route('admin.categories.update', $bikes), [
+            'name' => 'Bikes',
+            'parent_id' => Category::where('name', $parentName)->value('id'),
+            'is_active' => true,
+        ])->assertSessionHasErrors(['parent_id' => "A category can't be placed inside itself or one of its own subcategories."]);
+
+        $this->assertNull($bikes->fresh()->parent_id);
+    }
+
+    public function test_category_list_shows_each_subcategory_under_its_parent(): void
+    {
+        $admin = $this->admin();
+        $bikes = Category::factory()->create(['name' => 'Bikes', 'sort_order' => 1]);
+        Category::factory()->create(['name' => 'Cars', 'sort_order' => 2]);
+        $honda = Category::factory()->for($bikes, 'parent')->create(['name' => 'Honda', 'sort_order' => 0]);
+        Category::factory()->for($honda, 'parent')->create(['name' => 'Scooty', 'sort_order' => 0]);
+
+        $this->actingAs($admin)->get(route('admin.categories.index'))
+            ->assertSeeInOrder(['Bikes', 'Honda', 'Scooty', 'Bikes › Honda', 'Cars']);
+    }
+
+    public function test_category_with_subcategories_cannot_be_deleted(): void
+    {
+        $admin = $this->admin();
+        $bikes = Category::factory()->create();
+        Category::factory()->for($bikes, 'parent')->create();
+
+        $this->actingAs($admin)
+            ->from(route('admin.categories.index'))
+            ->delete(route('admin.categories.destroy', $bikes))
+            ->assertRedirect(route('admin.categories.index'))
+            ->assertSessionHasErrors(['category' => 'This category has subcategories. Move or delete them first.']);
+
+        $this->assertNotSoftDeleted($bikes);
+    }
+
+    public function test_category_without_subcategories_can_be_deleted(): void
+    {
+        $admin = $this->admin();
+        $scooty = Category::factory()->create();
+
+        $this->actingAs($admin)->delete(route('admin.categories.destroy', $scooty))
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertSoftDeleted($scooty);
+    }
+
+    public function test_product_form_lists_categories_by_full_path(): void
+    {
+        $admin = $this->admin();
+        $bikes = Category::factory()->create(['name' => 'Bikes']);
+        Category::factory()->for($bikes, 'parent')->create(['name' => 'Honda']);
+
+        $this->actingAs($admin)->get(route('admin.products.create'))
+            ->assertSee('Bikes › Honda</option>', false);
     }
 
     public function test_admin_can_create_product_and_add_variant_with_stock(): void

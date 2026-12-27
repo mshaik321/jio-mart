@@ -12,6 +12,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <nav class="text-sm text-gray-500 mb-4" aria-label="{{ __('Breadcrumb') }}">
             <a href="{{ route('home') }}" wire:navigate class="hover:text-brand-800">{{ __('Home') }}</a>
+            @include('storefront.categories._trail', ['trail' => $categoryTrail])
             <span class="mx-1">/</span>
             <a href="{{ route('categories.show', $product->category->slug) }}" wire:navigate class="hover:text-brand-800">{{ $product->category->translated('name') }}</a>
             <span class="mx-1">/</span>

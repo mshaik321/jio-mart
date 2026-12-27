@@ -33,6 +33,15 @@ class OrderResource extends JsonResource
                 'pincode' => $this->shipping_pincode,
             ],
             'items' => OrderItemResource::collection($this->whenLoaded('items')),
+            // Oldest first, for a timeline. Notes are left out: staff write them for each other, not for customers.
+            'status_history' => $this->whenLoaded('statusHistories', fn () => $this->statusHistories
+                ->sortBy([['created_at', 'asc'], ['id', 'asc']])
+                ->values()
+                ->map(fn ($history) => [
+                    'status' => $history->status->value,
+                    'status_label' => $history->status->label(),
+                    'at' => $history->created_at?->toIso8601String(),
+                ])),
         ];
     }
 }

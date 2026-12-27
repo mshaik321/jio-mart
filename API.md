@@ -10,6 +10,8 @@ JSON responses from `Illuminate\Http\Resources\Json\JsonResource` (Product, Cate
 |---|---|---|---|
 | POST | `/auth/register` | — | `name, email, phone?, password` → `201 {token, user}` |
 | POST | `/auth/login` | — | `email, password` → `200 {token, user}` |
+
+Login and register share a limit of 6 requests a minute per IP; the 7th gets `429`.
 | POST | `/auth/logout` | token | revokes the current token |
 
 Registering creates a `Customer` profile and assigns the `Customer` role automatically.
@@ -20,7 +22,7 @@ Registering creates a `Customer` profile and assigns the `Customer` role automat
 |---|---|---|
 | GET | `/categories` | active top-level + child categories |
 | GET | `/categories/{slug}` | |
-| GET | `/products?q=&category_id=&per_page=` | paginated, active products only; `q` also matches Telugu names |
+| GET | `/products?q=&category_id=&per_page=` | paginated, active products only, in catalog order (`sort_order`, then id); `q` also matches Telugu names; `category_id` includes every active subcategory beneath it, at any depth |
 | GET | `/products/{slug}` | includes variants, brand, category, primary image; 404 for inactive products |
 | GET | `/delivery-zones?pincode=` | with `pincode`: `{serviceable: bool, zone}`; without: all active zones |
 | GET | `/delivery-slots` | active slots |
@@ -35,18 +37,18 @@ Product and category resources keep `name` (English) and add `translations` (`{"
 |---|---|---|
 | GET | `/profile` | |
 | PUT | `/profile` | `name?, phone?, date_of_birth?, gender?` |
-| GET | `/cart` | current customer's cart with totals |
+| GET | `/cart` | current customer's cart with totals; each item has `product_slug` |
 | POST | `/cart/items` | `product_variant_id, quantity` |
 | PUT | `/cart/items/{variant}` | `quantity` (0 removes the item) |
 | DELETE | `/cart/items/{variant}` | |
-| GET | `/wishlist` | |
+| GET | `/wishlist` | each item has `product_slug` |
 | POST | `/wishlist/{variant}` | |
 | DELETE | `/wishlist/{variant}` | |
 | GET/POST | `/addresses` | |
 | PUT/DELETE | `/addresses/{address}` | 403 if the address isn't yours |
 | POST | `/checkout` | `address_id, delivery_slot_id?, payment_method (cod\|online)` → `201` order |
 | GET | `/orders` | paginated order history |
-| GET | `/orders/{order_number}` | |
+| GET | `/orders/{order_number}` | includes `status_history`: `[{status, status_label, at}]`, oldest first (staff notes are not exposed) |
 | POST | `/orders/{order_number}/cancel` | 422 if the order is past the cancellable stage |
 
 Checkout resolves the delivery zone automatically from the address's pincode (`DeliveryZone::findServicing()`); it returns `422` if no zone services that pincode.

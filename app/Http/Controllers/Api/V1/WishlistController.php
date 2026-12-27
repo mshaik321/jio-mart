@@ -17,6 +17,7 @@ class WishlistController extends Controller
             'id' => $item->id,
             'product_variant_id' => $item->product_variant_id,
             'product_name' => $item->variant->product->name,
+            'product_slug' => $item->variant->product->slug,
             'variant_name' => $item->variant->variant_name,
             'image_url' => $item->variant->product->primaryImage?->url(),
             'selling_price' => (float) $item->variant->selling_price,

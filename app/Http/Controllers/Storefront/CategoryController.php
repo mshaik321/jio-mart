@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\ProductVariant;
+use App\Support\CategoryTree;
 use App\Support\ProductFilters;
 
 class CategoryController extends Controller
@@ -16,7 +17,12 @@ class CategoryController extends Controller
 
         $category->load('translations');
 
-        $categoryIds = $category->children()->where('is_active', true)->pluck('id')->push($category->id);
+        $tree = CategoryTree::load();
+        $trail = $tree->ancestorsOf($category)->load('translations');
+        $subcategories = $tree->childrenOf($category->id)->where('is_active', true)->values()->load('translations');
+
+        // Products filed under any active subcategory, however deep, also belong on this page.
+        $categoryIds = $tree->branchIds($category->id, activeOnly: true);
 
         $query = ProductVariant::query()
             ->listable()
@@ -32,6 +38,6 @@ class CategoryController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('storefront.categories.show', compact('category', 'variants', 'brands'));
+        return view('storefront.categories.show', compact('category', 'trail', 'subcategories', 'variants', 'brands'));
     }
 }

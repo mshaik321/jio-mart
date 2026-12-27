@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Support\CategoryTree;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
@@ -14,18 +16,19 @@ class CategoryController extends Controller
     {
         $this->authorize('categories.view');
 
-        $categories = Category::query()->with('parent')->orderBy('sort_order')->paginate(20);
+        $tree = CategoryTree::load();
+        $categories = $tree->ordered();
 
-        return view('admin.categories.index', compact('categories'));
+        return view('admin.categories.index', compact('categories', 'tree'));
     }
 
     public function create()
     {
         $this->authorize('categories.create');
 
-        $parents = Category::query()->whereNull('parent_id')->orderBy('name')->get();
+        $parentOptions = CategoryTree::load()->options();
 
-        return view('admin.categories.create', compact('parents'));
+        return view('admin.categories.create', compact('parentOptions'));
     }
 
     public function store(Request $request)
@@ -45,17 +48,17 @@ class CategoryController extends Controller
     {
         $this->authorize('categories.update');
 
-        $parents = Category::query()->whereNull('parent_id')->where('id', '!=', $category->id)->orderBy('name')->get();
+        $parentOptions = CategoryTree::load()->options(withoutBranchOf: $category);
         $category->load('translations');
 
-        return view('admin.categories.edit', compact('category', 'parents'));
+        return view('admin.categories.edit', compact('category', 'parentOptions'));
     }
 
     public function update(Request $request, Category $category)
     {
         $this->authorize('categories.update');
 
-        $data = $this->validated($request);
+        $data = $this->validated($request, $category);
         $translations = Arr::pull($data, 'translations', []);
         $category->update($data);
         $category->saveTranslations($translations);
@@ -67,15 +70,26 @@ class CategoryController extends Controller
     {
         $this->authorize('categories.delete');
 
+        // Deleting a parent would leave its subcategories pointing at a deleted category, hidden from the shop.
+        if ($category->children()->exists()) {
+            return back()->withErrors(['category' => 'This category has subcategories. Move or delete them first.']);
+        }
+
         $category->delete();
 
         return redirect()->route('admin.categories.index')->with('status', 'Category deleted.');
     }
 
-    private function validated(Request $request): array
+    /**
+     * @return array{parent_id?: string|null, name: string, description?: string|null, is_active: bool, sort_order: int, translations?: array<string, array<string, string|null>>}
+     */
+    private function validated(Request $request, ?Category $category = null): array
     {
+        // A category can't sit inside itself or one of its own subcategories; that would make a loop.
+        $ownBranchIds = $category ? CategoryTree::load()->branchIds($category->id)->all() : [];
+
         $data = $request->validate([
-            'parent_id' => ['nullable', 'exists:categories,id'],
+            'parent_id' => ['nullable', Rule::exists('categories', 'id')->withoutTrashed(), Rule::notIn($ownBranchIds)],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'is_active' => ['nullable', 'boolean'],
@@ -83,6 +97,8 @@ class CategoryController extends Controller
             'translations' => ['nullable', 'array:'.implode(',', Category::translationLocales())],
             'translations.*.name' => ['nullable', 'string', 'max:255'],
             'translations.*.description' => ['nullable', 'string'],
+        ], [
+            'parent_id.not_in' => "A category can't be placed inside itself or one of its own subcategories.",
         ]);
 
         // An unchecked "Active" box isn't submitted; treat its absence as false so categories can be deactivated.

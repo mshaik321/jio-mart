@@ -7,6 +7,7 @@ use App\Enums\ReviewStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Support\CategoryTree;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -36,6 +37,8 @@ class ProductController extends Controller
 
         $averageRating = round((float) $product->approvedReviews()->avg('rating'), 1);
 
+        $categoryTrail = CategoryTree::load()->ancestorsOf($product->category)->load('translations');
+
         $related = ProductVariant::query()
             ->listable()
             ->whereHas('product', fn ($q) => $q->where('category_id', $product->category_id)->whereKeyNot($product->id))
@@ -43,6 +46,6 @@ class ProductController extends Controller
             ->take(5)
             ->get();
 
-        return view('storefront.products.show', compact('product', 'variant', 'reviews', 'averageRating', 'related'));
+        return view('storefront.products.show', compact('product', 'variant', 'reviews', 'averageRating', 'related', 'categoryTrail'));
     }
 }

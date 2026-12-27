@@ -14,6 +14,7 @@ class CartItemResource extends JsonResource
             'id' => $this->id,
             'product_variant_id' => $this->product_variant_id,
             'product_name' => $this->variant->product->name,
+            'product_slug' => $this->variant->product->slug,
             'variant_name' => $this->variant->variant_name,
             'image_url' => $this->variant->product->primaryImage?->url(),
             'quantity' => $this->quantity,

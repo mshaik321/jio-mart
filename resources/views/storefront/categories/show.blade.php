@@ -2,6 +2,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <nav class="text-sm text-gray-500 mb-3" aria-label="{{ __('Breadcrumb') }}">
             <a href="{{ route('home') }}" wire:navigate class="hover:text-brand-800">{{ __('Home') }}</a>
+            @include('storefront.categories._trail', ['trail' => $trail])
             <span class="mx-1">/</span>
             <span class="text-gray-900">{{ $category->translated('name') }}</span>
         </nav>
@@ -20,6 +21,17 @@
                 @endif
             </div>
         </div>
+
+        @if($subcategories->isNotEmpty())
+            <section aria-labelledby="subcategories" class="mb-8">
+                <h2 id="subcategories" class="text-base sm:text-lg font-bold text-gray-900 mb-3">{{ __('Subcategories') }}</h2>
+                <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 gap-3 sm:gap-4">
+                    @foreach($subcategories as $subcategory)
+                        <x-category-tile :category="$subcategory" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <div class="lg:col-span-1">

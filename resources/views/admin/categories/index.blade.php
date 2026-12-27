@@ -19,9 +19,13 @@
             </thead>
             <tbody>
                 @foreach($categories as $category)
+                    @php($depth = $tree->depthOf($category))
                     <tr class="border-t border-gray-100">
-                        <td class="px-4 py-2 font-medium text-gray-900">{{ $category->name }}</td>
-                        <td class="px-4 py-2 text-gray-500">{{ $category->parent?->name ?? '—' }}</td>
+                        <td class="py-2 pr-4 font-medium text-gray-900 whitespace-nowrap" style="padding-left: {{ 1 + $depth * 1.5 }}rem">
+                            @if($depth > 0)<span class="text-gray-400" aria-hidden="true">↳</span>@endif
+                            {{ $category->name }}
+                        </td>
+                        <td class="px-4 py-2 text-gray-500">{{ $tree->ancestorsOf($category)->pluck('name')->implode(' › ') ?: '—' }}</td>
                         <td class="px-4 py-2">{{ $category->is_active ? 'Yes' : 'No' }}</td>
                         <td class="px-4 py-2">{{ $category->sort_order }}</td>
                         <td class="px-4 py-2 text-right space-x-2">
@@ -40,6 +44,4 @@
             </tbody>
         </table>
     </div>
-
-    <div class="mt-4">{{ $categories->links() }}</div>
 </x-layouts.admin>

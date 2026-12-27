@@ -6,6 +6,7 @@ use App\Enums\ProductStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
 use App\Models\Product;
+use App\Support\CategoryTree;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -20,11 +21,13 @@ class ProductController extends Controller
             $query->matchingTerm((string) $term);
         }
 
-        if ($categoryId = $request->query('category_id')) {
-            $query->where('category_id', $categoryId);
+        if ($categoryId = $request->integer('category_id')) {
+            // A category's products include those filed under any active subcategory beneath it.
+            $query->whereIn('category_id', CategoryTree::load()->branchIds($categoryId, activeOnly: true));
         }
 
-        $products = $query->paginate((int) $request->query('per_page', 20));
+        // A fixed order keeps page-by-page loading (the app's infinite scroll) from repeating or skipping products.
+        $products = $query->orderBy('sort_order')->orderBy('id')->paginate((int) $request->query('per_page', 20));
 
         return ProductResource::collection($products);
     }

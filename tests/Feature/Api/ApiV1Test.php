@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Enums\ProductStatus;
 use App\Models\Address;
+use App\Models\Category;
 use App\Models\Customer;
 use App\Models\DeliveryZone;
 use App\Models\Inventory;
@@ -73,6 +74,77 @@ class ApiV1Test extends TestCase
         $this->getJson("/api/v1/products/{$variant->product->slug}")
             ->assertOk()
             ->assertJsonFragment(['sku' => $variant->product->sku]);
+    }
+
+    public function test_order_detail_lists_its_status_history_oldest_first_without_staff_notes(): void
+    {
+        $variant = $this->stockedVariant();
+        $customer = Customer::factory()->create();
+        $address = Address::factory()->default()->create(['customer_id' => $customer->id, 'pincode' => '110001']);
+        DeliveryZone::factory()->create(['pincodes' => ['110001']]);
+        $auth = $this->withHeader('Authorization', 'Bearer '.$customer->user->createToken('test')->plainTextToken);
+        $auth->postJson('/api/v1/cart/items', ['product_variant_id' => $variant->id, 'quantity' => 1])->assertOk();
+        $orderNumber = $auth->postJson('/api/v1/checkout', ['address_id' => $address->id, 'payment_method' => 'cod'])
+            ->assertCreated()
+            ->json('data.order_number');
+        $auth->postJson("/api/v1/orders/{$orderNumber}/cancel")->assertOk();
+
+        $auth->getJson("/api/v1/orders/{$orderNumber}")
+            ->assertOk()
+            ->assertJsonPath('data.status_history.0.status', 'pending')
+            ->assertJsonPath('data.status_history.1.status', 'cancelled')
+            ->assertJsonPath('data.status_history.1.status_label', 'Cancelled')
+            ->assertJsonMissingPath('data.status_history.1.note');
+    }
+
+    public function test_cart_and_wishlist_items_link_to_their_product(): void
+    {
+        $variant = $this->stockedVariant();
+        $customer = Customer::factory()->create();
+        $auth = $this->withHeader('Authorization', 'Bearer '.$customer->user->createToken('test')->plainTextToken);
+        $auth->postJson('/api/v1/cart/items', ['product_variant_id' => $variant->id, 'quantity' => 1])->assertOk();
+        $auth->postJson("/api/v1/wishlist/{$variant->id}")->assertCreated();
+
+        $auth->getJson('/api/v1/cart')->assertJsonPath('data.items.0.product_slug', $variant->product->slug);
+        $auth->getJson('/api/v1/wishlist')->assertJsonPath('0.product_slug', $variant->product->slug);
+    }
+
+    public function test_login_is_limited_to_six_attempts_a_minute(): void
+    {
+        foreach (range(1, 6) as $attempt) {
+            $this->postJson('/api/v1/auth/login', ['email' => 'nobody@example.com', 'password' => 'wrong-password'])
+                ->assertUnprocessable();
+        }
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'nobody@example.com', 'password' => 'wrong-password'])
+            ->assertTooManyRequests();
+    }
+
+    public function test_product_list_for_a_category_includes_products_from_active_subcategories(): void
+    {
+        $bikes = Category::factory()->create();
+        $honda = Category::factory()->for($bikes, 'parent')->create();
+        $scooty = Category::factory()->for($honda, 'parent')->create();
+        $hiddenHero = Category::factory()->for($bikes, 'parent')->create(['is_active' => false]);
+        $activa = Product::factory()->for($scooty)->create(['status' => ProductStatus::Active]);
+        Product::factory()->for($hiddenHero)->create(['status' => ProductStatus::Active]);
+
+        $this->getJson('/api/v1/products?category_id='.$bikes->id)
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.slug', $activa->slug);
+    }
+
+    public function test_product_list_is_returned_in_catalog_order(): void
+    {
+        $category = Category::factory()->create();
+        $second = Product::factory()->for($category)->create(['status' => ProductStatus::Active, 'sort_order' => 2]);
+        $first = Product::factory()->for($category)->create(['status' => ProductStatus::Active, 'sort_order' => 1]);
+
+        $this->getJson('/api/v1/products?category_id='.$category->id)
+            ->assertOk()
+            ->assertJsonPath('data.0.slug', $first->slug)
+            ->assertJsonPath('data.1.slug', $second->slug);
     }
 
     public function test_authenticated_user_can_manage_cart_and_checkout(): void

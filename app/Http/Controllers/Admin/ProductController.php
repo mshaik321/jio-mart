@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ProductStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
-use App\Models\Category;
 use App\Models\Product;
 use App\Models\Unit;
 use App\Services\AuditLogService;
+use App\Support\CategoryTree;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
@@ -89,7 +89,7 @@ class ProductController extends Controller
     private function formData(): array
     {
         return [
-            'categories' => Category::query()->orderBy('name')->get(),
+            'categoryOptions' => CategoryTree::load()->options(),
             'brands' => Brand::query()->orderBy('name')->get(),
             'units' => Unit::query()->orderBy('name')->get(),
             'statuses' => ProductStatus::cases(),
