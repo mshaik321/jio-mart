@@ -1,4 +1,4 @@
-<x-layouts.storefront :title="__('My Addresses').' — GroceryHub'">
+<x-layouts.storefront :title="__('My Addresses').' — MAJESTY Mart'">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-2xl font-bold text-gray-900">{{ __('My Addresses') }}</h1>

@@ -1,4 +1,4 @@
-<x-layouts.storefront :title="$order->order_number.' — GroceryHub'">
+<x-layouts.storefront :title="$order->order_number.' — MAJESTY Mart'">
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         @if(session('status'))
             <div class="bg-fresh-50 text-fresh-800 text-sm rounded-md p-3 mb-4">{{ session('status') }}</div>

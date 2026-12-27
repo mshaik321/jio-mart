@@ -11,7 +11,7 @@ class EnsureUserIsStaff
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user()?->isStaff()) {
-            abort(403, 'This area is for GroceryHub staff only.');
+            abort(403, 'This area is for MAJESTY Mart staff only.');
         }
 
         return $next($request);

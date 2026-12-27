@@ -8,7 +8,7 @@
     $image = $product->images->firstWhere('is_primary', true) ?? $product->images->first();
 @endphp
 
-<x-layouts.storefront :title="$name.' — GroceryHub'">
+<x-layouts.storefront :title="$name.' — MAJESTY Mart'">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <nav class="text-sm text-gray-500 mb-4" aria-label="{{ __('Breadcrumb') }}">
             <a href="{{ route('home') }}" wire:navigate class="hover:text-brand-800">{{ __('Home') }}</a>

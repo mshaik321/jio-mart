@@ -1,4 +1,4 @@
-<x-layouts.storefront :title="__('Add Address').' — GroceryHub'">
+<x-layouts.storefront :title="__('Add Address').' — MAJESTY Mart'">
     <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <h1 class="text-2xl font-bold text-gray-900 mb-6">{{ __('Add Address') }}</h1>
         <form action="{{ route('addresses.store') }}" method="POST" class="bg-white border border-gray-200 rounded-lg p-5 space-y-4">

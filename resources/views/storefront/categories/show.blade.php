@@ -1,4 +1,4 @@
-<x-layouts.storefront :title="$category->translated('name').' — GroceryHub'">
+<x-layouts.storefront :title="$category->translated('name').' — MAJESTY Mart'">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <nav class="text-sm text-gray-500 mb-3" aria-label="{{ __('Breadcrumb') }}">
             <a href="{{ route('home') }}" wire:navigate class="hover:text-brand-800">{{ __('Home') }}</a>

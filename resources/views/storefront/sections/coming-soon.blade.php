@@ -1,4 +1,4 @@
-<x-layouts.storefront :title="__($section['label']).' — GroceryHub'" :section="$sectionKey">
+<x-layouts.storefront :title="__($section['label']).' — MAJESTY Mart'" :section="$sectionKey">
     <section class="bg-gradient-to-br from-brand-700 via-brand-700 to-brand-900 text-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center">
             <span class="inline-block rounded-full bg-sun-300 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-900">{{ __('Coming soon') }}</span>

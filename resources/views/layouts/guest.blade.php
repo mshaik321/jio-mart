@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? config('app.name', 'GroceryHub') }}</title>
+        <title>{{ $title ?? config('app.name', 'MAJESTY Mart') }}</title>
+        <x-favicons />
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -18,8 +19,10 @@
         <div class="min-h-screen flex flex-col">
             <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
                 <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-2 text-xl font-bold tracking-tight text-brand-800 dark:text-sun-300">
-                    <x-application-logo class="h-8 w-8 fill-current text-brand-700 dark:text-sun-400" />
-                    <span>Grocery<span class="text-fresh-600">Hub</span></span>
+                    <span class="grid h-9 w-9 place-items-center rounded-lg bg-sun-400">
+                        <x-application-logo class="h-6 w-6 fill-current text-fresh-900" />
+                    </span>
+                    <span class="tracking-wide">MAJESTY <span class="text-fresh-600 dark:text-sun-400">Mart</span></span>
                 </a>
 
                 <x-language-switcher />
@@ -32,7 +35,7 @@
             </main>
 
             <footer class="pb-6 text-center text-xs text-gray-600 dark:text-gray-400">
-                &copy; {{ now()->year }} GroceryHub &middot; {{ __('Fresh groceries, delivered to your doorstep.') }}
+                &copy; {{ now()->year }} MAJESTY Mart &middot; {{ __('Fresh groceries, delivered to your doorstep.') }}
             </footer>
         </div>
     </body>

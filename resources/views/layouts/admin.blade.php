@@ -4,7 +4,8 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>{{ $title ?? 'Admin' }} — GroceryHub</title>
+        <title>{{ $title ?? 'Admin' }} — MAJESTY Mart</title>
+        <x-favicons />
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -20,7 +21,7 @@
                    :class="{ 'translate-x-0': sidebarOpen, '-translate-x-full': ! sidebarOpen }"
                    class="fixed inset-y-0 left-0 z-50 w-64 -translate-x-full bg-gray-900 text-gray-200 flex flex-col transition-transform duration-200 ease-in-out lg:static lg:z-auto lg:translate-x-0 lg:flex-shrink-0">
                 <div class="h-16 flex items-center justify-between gap-2 px-5 text-white font-bold text-lg border-b border-gray-800">
-                    GroceryHub Admin
+                    MAJESTY Mart Admin
                     <button type="button" @click="sidebarOpen = false" class="lg:hidden -mr-2 rounded-md p-2 text-gray-400 hover:bg-gray-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-brand-500" aria-label="Close menu">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
                     </button>

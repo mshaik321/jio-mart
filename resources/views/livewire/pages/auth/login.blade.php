@@ -86,7 +86,7 @@ new #[Layout('layouts.guest')] class extends Component
     </form>
 
     <p class="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
-        {{ __('New to GroceryHub?') }}
+        {{ __('New to MAJESTY Mart?') }}
         <a href="{{ route('register') }}" wire:navigate class="font-semibold text-brand-700 hover:text-brand-800 dark:text-sun-400">{{ __('Create an account') }}</a>
     </p>
 </div>

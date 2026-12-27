@@ -1,4 +1,4 @@
-<x-layouts.storefront :title="($term ? __('Search: :term', ['term' => $term]) : __('All Products')).' — GroceryHub'">
+<x-layouts.storefront :title="($term ? __('Search: :term', ['term' => $term]) : __('All Products')).' — MAJESTY Mart'">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <h1 class="text-2xl font-bold text-gray-900 mb-6">
             @if($term)

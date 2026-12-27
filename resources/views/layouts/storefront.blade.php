@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ $title ?? \App\Models\Setting::getValue('site_name') ?: config('app.name', 'GroceryHub') }}</title>
+        <title>{{ $title ?? \App\Models\Setting::getValue('site_name') ?: config('app.name', 'MAJESTY Mart') }}</title>
+        <x-favicons />
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700|noto-sans-telugu:400,600,700&display=swap" rel="stylesheet" />
@@ -19,8 +20,10 @@
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div class="flex items-center h-16 gap-3 sm:gap-4">
                         <a href="{{ route('home') }}" wire:navigate.hover class="flex items-center gap-2 text-xl font-bold tracking-tight shrink-0">
-                            <x-application-logo class="h-8 w-8 fill-current text-sun-300" />
-                            <span>Grocery<span class="text-sun-300">Hub</span></span>
+                            <span class="grid h-9 w-9 place-items-center rounded-lg bg-sun-400">
+                                <x-application-logo class="h-6 w-6 fill-current text-fresh-900" />
+                            </span>
+                            <span class="tracking-wide">MAJESTY <span class="text-sun-300">Mart</span></span>
                         </a>
 
                         <form action="{{ route('search') }}" method="GET" role="search" class="hidden md:flex flex-1 max-w-xl">
@@ -128,7 +131,7 @@
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 text-sm">
                     <div class="lg:col-span-2">
                         @php
-                            $siteName = \App\Models\Setting::getValue('site_name') ?: 'GroceryHub';
+                            $siteName = \App\Models\Setting::getValue('site_name') ?: 'MAJESTY Mart';
                             $supportEmail = \App\Models\Setting::getValue('support_email');
                             $supportPhone = \App\Models\Setting::getValue('support_phone');
                         @endphp

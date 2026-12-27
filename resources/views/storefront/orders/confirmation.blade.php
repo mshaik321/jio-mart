@@ -1,4 +1,4 @@
-<x-layouts.storefront :title="__('Order Confirmed').' — GroceryHub'">
+<x-layouts.storefront :title="__('Order Confirmed').' — MAJESTY Mart'">
     <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
         <div class="text-brand-700 text-5xl mb-4">&check;</div>
         <h1 class="text-2xl font-bold text-gray-900">{{ __('Order placed successfully!') }}</h1>

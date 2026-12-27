@@ -35,7 +35,7 @@ class BrowsingTest extends TestCase
     {
         $this->makeStockedVariant(['is_featured' => true]);
 
-        $this->get('/')->assertOk()->assertSee('GroceryHub');
+        $this->get('/')->assertOk()->assertSee('MAJESTY Mart');
     }
 
     public function test_category_page_lists_products(): void
