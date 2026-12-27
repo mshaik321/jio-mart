@@ -1,6 +1,6 @@
 # Deployment
 
-## Current status: deployed and live (latest release db7f674, 2026-11-21)
+## Current status: deployed and live (latest release 13b13c9, 2026-12-27)
 
 **https://shop.allsoft.online** — deployed, HTTPS working, smoke-tested end to end against the live MySQL database.
 
@@ -145,6 +145,16 @@ Before deploy: the full suite passed locally (170 tests: 155 passed, 15 skipped,
 Deployed with `php artisan down`, a tar of the 115 changed files plus `public/build`, `php artisan optimize`, `php artisan up`. Backup: `~/backups/groceryhub-pre-db7f674-20261121-190618.tgz` (the 105 modified files, the previous `public/build`, and `bootstrap/cache`). Verified on production: all 116 shipped files match the commit by checksum; maintenance mode off; home, login, register, `/up`, the three section pages and the manifest return 200 with the new CSS; `route:list` shows no route requiring `verified`; scripted logins as a Super Admin (admin dashboard, products, orders, users, delivery zones, reports, settings) and as a customer (orders, addresses, wishlist, cart, checkout, account) all return 200; 375 px screenshots show the new theme and the admin menu drawer.
 
 **Rollback:** `php artisan down`; `tar xzf ~/backups/groceryhub-pre-db7f674-20261121-190618.tgz -C /home2/innovx5x/shop.allsoft.online`; remove the 10 files the release added (`git diff --name-status 70fabe4 db7f674 | grep ^A`: `SectionController.php`, `config/storefront.php`, `resources/views/storefront/sections/coming-soon.blade.php`, `E2E_TEST_PLAN.md` and six test files); `php artisan optimize && php artisan up`.
+
+### Release 13b13c9 (deployed 2026-12-27 23:14)
+
+Two commits on top of `cc46706`: `d4251bb` (categories any number of levels deep; API support for the Android app: `category_id` includes active subcategories, fixed product order, 6-a-minute limit on login/register, `product_slug` on cart and wishlist items, `status_history` on order detail) and `13b13c9` (rebrand as **MAJESTY Mart**: crowned-M logo, favicon/SVG favicon/home-screen icon, page titles and Telugu strings). No migrations and no dependency changes; `public/build` rebuilt. The uncommitted orders-popup work was kept out on purpose (requested 2026-11-28 as local-only) and stashed while testing and building.
+
+Before deploy: the full suite passed on the exact release tree (188 tests: 173 passed, 15 skipped, all `GoogleLoginTest`). The server's copies of the 36 modified files were checksum-verified identical to `cc46706`, and none of the 6 new files existed yet.
+
+Deployed with `php artisan down`, a `git archive` of the 42 changed files plus a fresh `public/build`, `APP_NAME="MAJESTY Mart"` in the server `.env` (was `GroceryHub`), `php artisan optimize`, `php artisan up`. The `site_name` setting is empty on production, so the footer uses the built-in name. Backups: `~/backups/groceryhub-pre-13b13c9-20261227-231409.tgz` (the 36 modified files, the previous `public/build`, `bootstrap/cache`) and `~/backups/env-pre-13b13c9-20261227-231409` (the previous `.env`). Verified on production: all 42 files and the 3 build assets match by checksum; home, login, register, `/up`, a category page (with Subcategories and breadcrumb), a product page, search and a section page return 200 with the new title, logo and CSS; the favicon, SVG favicon and touch icon are served; the API returns subcategory products for a top-level category and sends `X-RateLimit-Limit: 6` on login; admin dashboard, categories (tree), category and product forms and settings render 200 for a Super Admin; no new log entries.
+
+**Rollback:** `php artisan down`; `tar xzf ~/backups/groceryhub-pre-13b13c9-20261227-231409.tgz -C /home2/innovx5x/shop.allsoft.online`; `cp ~/backups/env-pre-13b13c9-20261227-231409 .env`; remove the 6 added files (`git diff --name-status cc46706 13b13c9 | grep ^A`: `app/Support/CategoryTree.php`, `public/apple-touch-icon.png`, `public/favicon.svg`, `resources/views/components/category-tile.blade.php`, `resources/views/components/favicons.blade.php`, `resources/views/storefront/categories/_trail.blade.php`); `php artisan optimize && php artisan up`.
 
 ## Google sign-in ("Continue with Google")
 
